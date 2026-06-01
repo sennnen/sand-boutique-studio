@@ -1,15 +1,14 @@
 # SAND Studio
 
-Boutique minimalist web design studio — image-based hero (no WebGL), scroll footprint journey.
+Boutique minimalist web design studio — React Three Fiber water hero, scroll footprint journey.
 
 ## Assets (Nano-Banana / Gemini)
 
-- `public/ocean.jpg` — top-down Mediterranean sea ripples
-- `public/footprint.png` — footprint pressed in sand (multiply blend)
+- `public/footprint.png` — footprint pressed in sand (`mix-blend-mode: multiply`)
 
 ## Stack
 
-Next.js 14 · Tailwind · Framer Motion · CSS SVG displacement (hero)
+Next.js 14 · Tailwind · Framer Motion · React Three Fiber · custom GLSL water shaders
 
 ## Palette
 
@@ -20,3 +19,7 @@ Next.js 14 · Tailwind · Framer Motion · CSS SVG displacement (hero)
 | Sand deep | `#C9B8A3` |
 | Teal | `#5E8F9B` |
 | Ink | `#2A3542` |
+
+## Live
+
+https://sand-boutique-studio.vercel.app

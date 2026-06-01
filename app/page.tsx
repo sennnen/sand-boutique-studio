@@ -1,15 +1,17 @@
 import Footer from "./components/Footer";
 import Hero from "./components/Hero";
 import Journey from "./components/Journey";
+import ScrollReset from "./components/ScrollReset";
 
 export default function Home() {
   return (
-    <main>
-      <Hero />
-      <div id="journey">
+    <>
+      <ScrollReset />
+      <main className="overflow-x-hidden">
+        <Hero />
         <Journey />
-      </div>
-      <Footer />
-    </main>
+        <Footer />
+      </main>
+    </>
   );
 }
