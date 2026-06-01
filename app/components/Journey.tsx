@@ -1,59 +1,197 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
-import FootprintIcon from "./FootprintIcon";
+import {
+  motion,
+  useMotionValueEvent,
+  useScroll,
+  useTransform,
+} from "framer-motion";
+import { useRef, useState } from "react";
 
-const steps = [
-  { side: "left" as const, title: "Design as shoreline", body: "We shape digital spaces the way tide shapes sand—slowly, intentionally, leaving room to breathe." },
-  { side: "right" as const, title: "Quiet luxury", body: "Restraint is our craft. Serif rhythm, generous whitespace, and palettes drawn from sun-washed coasts." },
-  { side: "left" as const, title: "Craft over noise", body: "No clutter, no trend-chasing. Every interaction is considered, every type choice deliberate." },
-  { side: "right" as const, title: "Your digital calm", body: "We build boutique sites for brands who value presence over performance theatre." },
+const philosophy = [
+  {
+    title: "Design as shoreline",
+    body: "We shape digital spaces the way tide shapes sand—slowly, intentionally, leaving room to breathe.",
+    side: "left" as const,
+  },
+  {
+    title: "Quiet luxury",
+    body: "Restraint is our craft. Serif rhythm, generous whitespace, and palettes drawn from sun-washed coasts.",
+    side: "right" as const,
+  },
+  {
+    title: "Craft over noise",
+    body: "No clutter, no trend-chasing. Every interaction is considered, every type choice deliberate.",
+    side: "left" as const,
+  },
+  {
+    title: "Your digital calm",
+    body: "We build boutique sites for brands who value presence over performance theatre.",
+    side: "right" as const,
+  },
 ];
 
-function JourneyStep({ step, index }: { step: (typeof steps)[0]; index: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-15% 0px" });
-  return (
-    <div ref={ref} className="relative grid min-h-[55vh] grid-cols-1 items-center md:grid-cols-2">
-      <div className={`px-6 py-12 md:px-12 ${step.side === "left" ? "md:col-start-1 md:pr-16 md:text-right" : "md:col-start-2 md:pl-16"}`}>
-        <motion.div initial={{ opacity: 0, y: 28 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
-          <p className="font-display text-xs uppercase tracking-[0.3em] text-aegean">{String(index + 1).padStart(2, "0")}</p>
-          <h3 className="mt-3 font-display text-3xl text-ink md:text-4xl">{step.title}</h3>
-          <p className="mt-4 max-w-md font-body text-lg leading-relaxed text-ink-muted md:text-xl">{step.body}</p>
-        </motion.div>
-      </div>
-    </div>
-  );
-}
+/** Natural stride: L/R alternating, each foot at its own scroll threshold */
+const footsteps = [
+  { foot: "left" as const, at: 0.1, top: "8%", offset: -56 },
+  { foot: "right" as const, at: 0.15, top: "14%", offset: 56 },
+  { foot: "left" as const, at: 0.22, top: "22%", offset: -52 },
+  { foot: "right" as const, at: 0.28, top: "30%", offset: 52 },
+  { foot: "left" as const, at: 0.35, top: "38%", offset: -48 },
+  { foot: "right" as const, at: 0.42, top: "46%", offset: 48 },
+  { foot: "left" as const, at: 0.5, top: "54%", offset: -44 },
+  { foot: "right" as const, at: 0.58, top: "62%", offset: 44 },
+  { foot: "left" as const, at: 0.66, top: "70%", offset: -40 },
+  { foot: "right" as const, at: 0.74, top: "78%", offset: 40 },
+];
 
-function FootprintMarker({ index }: { index: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-10% 0px" });
+function FootprintLand({
+  side,
+  offset,
+  landed,
+}: {
+  side: "left" | "right";
+  offset: number;
+  landed: boolean;
+}) {
+  if (!landed) return null;
+
   return (
-    <div ref={ref} className="absolute left-1/2 z-10 -translate-x-1/2" style={{ top: `${12 + index * 22}%` }}>
-      <motion.div initial={{ opacity: 0, scale: 0.6 }} animate={inView ? { opacity: 1, scale: 1 } : {}} transition={{ duration: 0.5, delay: 0.1 }}>
-        <FootprintIcon flip={index % 2 === 1} />
-      </motion.div>
-    </div>
+    <motion.div
+      className="footprint-land absolute left-1/2"
+      style={{ marginLeft: offset }}
+      initial={{ scale: 1.2, opacity: 0 }}
+      animate={{ scale: 1, opacity: 0.6 }}
+      transition={{
+        type: "spring",
+        stiffness: 420,
+        damping: 16,
+        mass: 0.8,
+      }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/footprint.png"
+        alt=""
+        className={`footprint-img block h-[4.5rem] w-auto md:h-24 ${
+          side === "left" ? "-scale-x-100" : ""
+        }`}
+        aria-hidden
+      />
+    </motion.div>
   );
 }
 
 export default function Journey() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end end"],
+  });
+
+  const progress = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  const [p, setP] = useState(0);
+  const [landed, setLanded] = useState(() => footsteps.map(() => false));
+
+  useMotionValueEvent(progress, "change", (v) => {
+    setP(v);
+    setLanded((prev) => {
+      let changed = false;
+      const next = [...prev];
+      footsteps.forEach((step, i) => {
+        if (v >= step.at && !next[i]) {
+          next[i] = true;
+          changed = true;
+        }
+      });
+      return changed ? next : prev;
+    });
+  });
+
   return (
-    <section className="relative bg-warm py-8">
-      <div className="mx-auto max-w-6xl px-6">
-        <motion.header className="mb-16 text-center" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
-          <p className="font-display text-xs uppercase tracking-[0.35em] text-aegean">The journey</p>
-          <h2 className="mt-4 font-display text-4xl text-ink md:text-5xl">Walk with us</h2>
-        </motion.header>
+    <section
+      ref={sectionRef}
+      id="journey"
+      className="relative bg-cream py-24 md:py-32"
+    >
+      <div className="mx-auto max-w-6xl px-6 md:px-12">
+        <header className="mb-20 md:mb-28">
+          <p className="font-display text-xs uppercase tracking-[0.4em] text-aegean">
+            The journey
+          </p>
+          <h2 className="mt-5 font-display text-4xl font-light leading-[1.2] text-ink md:text-5xl">
+            Walk with us
+          </h2>
+        </header>
       </div>
-      <div className="relative mx-auto max-w-5xl">
-        <div className="absolute left-1/2 top-0 z-0 h-full w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-sand-deep/50 to-transparent md:w-0.5" aria-hidden />
-        <div className="absolute left-1/2 top-0 z-0 h-full w-8 -translate-x-1/2 bg-gradient-to-b from-sand/0 via-sand/40 to-sand/0 md:w-12" aria-hidden />
-        {steps.map((_, i) => (<FootprintMarker key={`fp-${i}`} index={i} />))}
-        {steps.map((step, i) => (<JourneyStep key={step.title} step={step} index={i} />))}
+
+      <div className="relative mx-auto min-h-[240vh] max-w-5xl">
+        {/* Footprints only — no timeline bar */}
+        {footsteps.map((step, i) => (
+          <div
+            key={i}
+            className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2"
+            style={{ top: step.top }}
+          >
+            <FootprintLand
+              side={step.foot}
+              offset={step.offset}
+              landed={landed[i]}
+            />
+          </div>
+        ))}
+
+        <div className="relative z-20 space-y-28 md:space-y-40">
+          {philosophy.map((item, i) => (
+            <PhilosophyBlock
+              key={item.title}
+              item={item}
+              index={i}
+              progress={p}
+            />
+          ))}
+        </div>
       </div>
     </section>
+  );
+}
+
+function PhilosophyBlock({
+  item,
+  index,
+  progress,
+}: {
+  item: (typeof philosophy)[0];
+  index: number;
+  progress: number;
+}) {
+  const reveal = 0.12 + index * 0.12;
+  const visible = progress >= reveal;
+  const lift = Math.min(1, Math.max(0, (progress - reveal) / 0.08));
+
+  return (
+    <motion.article
+      className={`max-w-sm px-4 md:max-w-md md:px-8 ${
+        item.side === "left"
+          ? "mr-auto text-left md:ml-[4%] md:mr-auto"
+          : "ml-auto text-right md:ml-auto md:mr-[4%]"
+      }`}
+      initial={false}
+      animate={{
+        opacity: visible ? 0.15 + lift * 0.85 : 0,
+        y: visible ? (1 - lift) * 20 : 28,
+      }}
+      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <p className="font-display text-[0.65rem] uppercase tracking-[0.35em] text-aegean">
+        {String(index + 1).padStart(2, "0")}
+      </p>
+      <h3 className="mt-5 font-display text-3xl font-light leading-[1.25] text-ink md:text-4xl">
+        {item.title}
+      </h3>
+      <p className="mt-5 font-display text-lg font-light leading-[1.75] text-ink-muted md:text-xl md:leading-[1.8]">
+        {item.body}
+      </p>
+    </motion.article>
   );
 }
