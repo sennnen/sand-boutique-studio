@@ -6,6 +6,7 @@ const config: Config = {
     extend: {
       colors: {
         warm: "#FAF7F2",
+        cream: "#F7F3EB",
         sand: "#E5D9C8",
         "sand-deep": "#C9B8A3",
         "muted-blue": "#8FAFC4",
@@ -15,8 +16,8 @@ const config: Config = {
         "ink-muted": "#5C6B78",
       },
       fontFamily: {
-        display: ["var(--font-playfair)", "Georgia", "serif"],
-        body: ["var(--font-lora)", "Georgia", "serif"],
+        display: ["var(--font-cormorant)", "Cormorant Garamond", "Georgia", "serif"],
+        body: ["var(--font-cormorant)", "Cormorant Garamond", "Georgia", "serif"],
       },
     },
   },
